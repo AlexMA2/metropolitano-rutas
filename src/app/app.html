@@ -1,0 +1,33 @@
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
+  Saltar al contenido
+</a>
+<header class="bg-[#0b3d91] text-white">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <a routerLink="/" class="flex items-center gap-2 font-bold tracking-tight">
+      <span class="grid h-8 w-8 place-items-center rounded-lg bg-white text-lg text-[#0b3d91]" aria-hidden="true">M</span>
+      <span>Metropolitano · Rutas</span>
+    </a>
+    <nav aria-label="Principal">
+      <ul class="flex gap-1 text-sm">
+        <li>
+          <a routerLink="/" routerLinkActive="bg-white/20" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"
+             class="rounded-lg px-3 py-1.5 hover:bg-white/10">Planificar viaje</a>
+        </li>
+        <li>
+          <a routerLink="/red" routerLinkActive="bg-white/20" ariaCurrentWhenActive="page"
+             class="rounded-lg px-3 py-1.5 hover:bg-white/10">Red de rutas</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="mx-auto max-w-6xl px-4 py-6">
+  <router-outlet />
+</main>
+
+<footer class="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-500">
+  Datos de servicios, paradas y horarios:
+  <a href="https://portal.atu.gob.pe/QR/" target="_blank" rel="noopener" class="underline">portal QR de la ATU</a>
+  (revisado el 21/12/2026). Proyecto independiente, sin relación oficial con la ATU.
+</footer>

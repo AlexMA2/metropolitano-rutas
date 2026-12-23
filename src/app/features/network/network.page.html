@@ -1,0 +1,105 @@
+<section aria-labelledby="network-title">
+  <h1 id="network-title" class="text-xl font-bold text-slate-900 sm:text-2xl">Red del Metropolitano</h1>
+  <p class="mt-1 text-sm text-slate-600">
+    Todos los servicios, paradas y horarios publicados por la ATU. El estado “En servicio” se calcula con la hora actual.
+  </p>
+
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <label class="flex-1">
+      <span class="sr-only">Buscar servicio, estación o paradero</span>
+      <input type="search" [value]="facade.query()" (input)="facade.query.set(valueOf($event))"
+             placeholder="Buscar: “EX1”, “Angamos”, “Collique”…"
+             class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 shadow-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-200" />
+    </label>
+    @if (facade.tab() !== 'estaciones') {
+      <label class="flex items-center gap-2 text-sm text-slate-700">
+        <input type="checkbox" class="h-4 w-4 accent-blue-800" [checked]="facade.onlyRunning()"
+               (change)="facade.onlyRunning.set(checkedOf($event))" />
+        Solo en servicio ahora
+      </label>
+    }
+  </div>
+
+  <div class="mt-4 flex gap-1 overflow-x-auto border-b border-slate-200" role="tablist" aria-label="Secciones de la red">
+    @for (t of tabs; track t.id; let i = $index) {
+      <button type="button" role="tab" [id]="'tab-' + t.id" [attr.aria-selected]="facade.tab() === t.id"
+              [attr.aria-controls]="'panel-' + t.id" [tabindex]="facade.tab() === t.id ? 0 : -1"
+              (click)="facade.tab.set(t.id)" (keydown)="onTabKey($event, i)"
+              class="-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium"
+              [class.border-blue-800]="facade.tab() === t.id" [class.text-blue-900]="facade.tab() === t.id"
+              [class.border-transparent]="facade.tab() !== t.id" [class.text-slate-600]="facade.tab() !== t.id">
+        {{ t.label }} <span class="ml-1 rounded-full bg-slate-100 px-1.5 text-xs">{{ facade.counts()[t.id] }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="mt-4" role="tabpanel" [id]="'panel-' + facade.tab()" [attr.aria-labelledby]="'tab-' + facade.tab()">
+    @switch (facade.tab()) {
+      @case ('troncales') {
+        <ul class="space-y-3">
+          @for (row of facade.filteredServices(); track row.id) {
+            <li><app-service-row [row]="row" [kindLabel]="facade.kindLabel(row.kind)" /></li>
+          } @empty {
+            <li><app-empty-state title="Sin servicios" message="Ningún servicio coincide con el filtro." /></li>
+          }
+        </ul>
+      }
+      @case ('alimentadores') {
+        @for (group of facade.feederGroups(); track group.zone) {
+          <h2 class="mb-2 mt-5 text-sm font-semibold uppercase tracking-wide text-slate-600 first:mt-0">
+            {{ group.zone }} <span class="font-normal normal-case">· salen de {{ group.terminalName }}</span>
+          </h2>
+          <ul class="space-y-3">
+            @for (row of group.rows; track row.id) {
+              <li><app-service-row [row]="row" kindLabel="Alimentador" /></li>
+            }
+          </ul>
+        } @empty {
+          <app-empty-state title="Sin alimentadores" message="Ningún alimentador coincide con el filtro." />
+        }
+      }
+      @case ('estaciones') {
+        <ul class="grid gap-3 sm:grid-cols-2">
+          @for (s of facade.stationRows(); track s.id) {
+            <li class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="font-semibold text-slate-900">{{ s.name }}</h2>
+                  <p class="text-xs text-slate-600">{{ s.district }}</p>
+                </div>
+                <a [routerLink]="['/']" [queryParams]="{ from: s.id }" class="text-xs font-medium text-blue-800 hover:underline">Salir desde aquí</a>
+              </div>
+              <p class="mt-2 flex flex-wrap gap-1" aria-label="Servicios que paran">
+                @for (code of s.services; track code) {
+                  <span class="rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-900">{{ code }}</span>
+                }
+              </p>
+              @if (s.feeders.length) {
+                <p class="mt-2 text-xs text-slate-700"><strong>Alimentadores:</strong> {{ s.feeders.join(', ') }}</p>
+              }
+              @if (s.connections.length || s.bikeParking) {
+                <p class="mt-1 text-xs text-slate-700">
+                  @for (c of s.connections; track c) { <span class="mr-2">🔗 Conexión {{ c }}</span> }
+                  @if (s.bikeParking) { <span>🚲 Cicloparqueadero</span> }
+                </p>
+              }
+            </li>
+          } @empty {
+            <li class="sm:col-span-2"><app-empty-state title="Sin estaciones" message="Ninguna estación coincide con el filtro." /></li>
+          }
+        </ul>
+      }
+    }
+  </div>
+
+  <aside class="mt-8 rounded-2xl bg-slate-100 p-4 text-xs text-slate-700" aria-label="Notas sobre los datos">
+    <h2 class="mb-1 font-semibold">Notas sobre los datos</h2>
+    <ul class="list-inside list-disc space-y-0.5">
+      @for (u of facade.unavailable(); track u) {
+        <li>{{ u }}</li>
+      }
+      <li>En feriados se asume el horario de domingo (se puede desactivar en el planificador).</li>
+      <li>Frecuencias y tiempos de viaje son estimados; los horarios de inicio y fin son los oficiales.</li>
+    </ul>
+  </aside>
+</section>

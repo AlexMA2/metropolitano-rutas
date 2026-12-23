@@ -1,0 +1,110 @@
+import { Station } from '../models/transit.model';
+
+/**
+ * Corredor Metropolitano stations (source: https://portal.atu.gob.pe/QR/).
+ * Coordinates are approximate (placed along the corridor); they are only used for
+ * distance/time estimates and for the "nearest station" helper.
+ */
+export const STATIONS: readonly Station[] = [
+  // Ampliación norte
+  { id: 'chimpu-ocllo', name: 'Chimpu Ocllo', district: 'Carabayllo', lat: -11.887, lng: -77.042, terminal: true },
+  { id: 'los-incas', name: 'Los Incas', district: 'Comas', lat: -11.909, lng: -77.048 },
+  { id: 'andres-belaunde', name: 'Andrés Belaunde', district: 'Comas', lat: -11.932, lng: -77.053 },
+  { id: '22-agosto', name: '22 de Agosto', district: 'Comas', lat: -11.945, lng: -77.056 },
+  { id: 'las-vegas', name: 'Las Vegas', district: 'Comas', lat: -11.953, lng: -77.0585 },
+  { id: 'universidad', name: 'Universidad', district: 'Comas', lat: -11.96, lng: -77.06 },
+  // Tramo norte (Av. Túpac Amaru)
+  { id: 'naranjal', name: 'Terminal Naranjal', district: 'Independencia', lat: -11.978, lng: -77.0615, terminal: true, bikeParking: true },
+  { id: 'izaguirre', name: 'Izaguirre', district: 'Independencia', lat: -11.987, lng: -77.06 },
+  { id: 'pacifico', name: 'Pacífico', district: 'Independencia', lat: -11.993, lng: -77.0585 },
+  { id: 'independencia', name: 'Independencia', district: 'Independencia', lat: -11.9975, lng: -77.0575 },
+  { id: 'los-jazmines', name: 'Los Jazmines', district: 'Independencia', lat: -12.0025, lng: -77.0565 },
+  { id: 'tomas-valle', name: 'Tomás Valle', district: 'Independencia', lat: -12.0075, lng: -77.0555 },
+  { id: 'el-milagro', name: 'El Milagro', district: 'San Martín de Porres', lat: -12.012, lng: -77.054 },
+  { id: 'honorio-delgado', name: 'Honorio Delgado', district: 'San Martín de Porres', lat: -12.0165, lng: -77.052 },
+  { id: 'uni', name: 'UNI', district: 'San Martín de Porres', lat: -12.0225, lng: -77.0495 },
+  { id: 'parque-trabajo', name: 'Parque del Trabajo', district: 'San Martín de Porres', lat: -12.0285, lng: -77.047 },
+  { id: 'caqueta', name: 'Caquetá', district: 'Rímac', lat: -12.0345, lng: -77.0445 },
+  // Centro de Lima: ramal este (Emancipación / Colmena)
+  { id: 'ramon-castilla', name: 'Ramón Castilla', district: 'Cercado de Lima', lat: -12.0445, lng: -77.039 },
+  { id: 'tacna', name: 'Tacna', district: 'Cercado de Lima', lat: -12.0465, lng: -77.0355, connections: ['Corredor Azul'] },
+  { id: 'jiron-union', name: 'Jirón de la Unión', district: 'Cercado de Lima', lat: -12.048, lng: -77.033 },
+  { id: 'colmena', name: 'Colmena', district: 'Cercado de Lima', lat: -12.0545, lng: -77.033 },
+  // Centro de Lima: ramal oeste (Alfonso Ugarte)
+  { id: 'dos-de-mayo', name: 'Dos de Mayo', district: 'Cercado de Lima', lat: -12.0465, lng: -77.0425 },
+  { id: 'quilca', name: 'Quilca', district: 'Cercado de Lima', lat: -12.051, lng: -77.041 },
+  { id: 'espana', name: 'España', district: 'Cercado de Lima', lat: -12.055, lng: -77.0395 },
+  { id: 'central', name: 'Estación Central', district: 'Cercado de Lima', lat: -12.0585, lng: -77.0365 },
+  // Tramo sur (Vía Expresa)
+  { id: 'estadio-nacional', name: 'Estadio Nacional', district: 'Cercado de Lima', lat: -12.066, lng: -77.0345 },
+  { id: 'mexico', name: 'México', district: 'La Victoria', lat: -12.074, lng: -77.033, connections: ['Corredor Morado'] },
+  { id: 'canada', name: 'Canadá', district: 'La Victoria', lat: -12.0815, lng: -77.031 },
+  { id: 'javier-prado', name: 'Javier Prado', district: 'San Isidro', lat: -12.0895, lng: -77.029, connections: ['Corredor Rojo'] },
+  { id: 'canaval-moreyra', name: 'Canaval y Moreyra', district: 'San Isidro', lat: -12.096, lng: -77.028, connections: ['Corredor Morado'] },
+  { id: 'aramburu', name: 'Aramburú / Comunidad Andina', district: 'San Isidro', lat: -12.1015, lng: -77.028 },
+  { id: 'domingo-orue', name: 'Domingo Orué', district: 'Surquillo', lat: -12.107, lng: -77.028 },
+  { id: 'angamos', name: 'Angamos', district: 'Miraflores', lat: -12.1125, lng: -77.0275 },
+  { id: 'ricardo-palma', name: 'Ricardo Palma', district: 'Miraflores', lat: -12.1195, lng: -77.0265 },
+  { id: 'benavides', name: 'Benavides', district: 'Miraflores', lat: -12.1255, lng: -77.025 },
+  { id: '28-julio', name: '28 de Julio', district: 'Miraflores', lat: -12.131, lng: -77.024 },
+  { id: 'plaza-flores', name: 'Plaza de Flores', district: 'Barranco', lat: -12.137, lng: -77.023, bikeParking: true },
+  { id: 'balta', name: 'Balta', district: 'Barranco', lat: -12.143, lng: -77.022, connections: ['Corredor Azul'] },
+  { id: 'bulevar', name: 'Bulevar', district: 'Barranco', lat: -12.149, lng: -77.0215 },
+  { id: 'estadio-union', name: 'Estadio Unión', district: 'Barranco', lat: -12.155, lng: -77.021 },
+  { id: 'escuela-militar', name: 'Escuela Militar', district: 'Chorrillos', lat: -12.162, lng: -77.02 },
+  { id: 'teran', name: 'Fernando Terán', district: 'Chorrillos', lat: -12.169, lng: -77.019 },
+  { id: 'rosario-villa', name: 'Rosario de Villa', district: 'Chorrillos', lat: -12.1755, lng: -77.0175 },
+  { id: 'matellini', name: 'Matellini', district: 'Chorrillos', lat: -12.182, lng: -77.014, terminal: true, bikeParking: true },
+];
+
+/**
+ * Physical busway segments between neighbouring stations. Used to estimate the distance an
+ * express bus travels between two of its stops when it skips the stations in between.
+ */
+export const TRUNK_SEGMENTS: readonly (readonly [string, string])[] = [
+  ['chimpu-ocllo', 'los-incas'],
+  ['los-incas', 'andres-belaunde'],
+  ['andres-belaunde', '22-agosto'],
+  ['22-agosto', 'las-vegas'],
+  ['las-vegas', 'universidad'],
+  ['universidad', 'naranjal'],
+  ['naranjal', 'izaguirre'],
+  ['izaguirre', 'pacifico'],
+  ['pacifico', 'independencia'],
+  ['independencia', 'los-jazmines'],
+  ['los-jazmines', 'tomas-valle'],
+  ['tomas-valle', 'el-milagro'],
+  ['el-milagro', 'honorio-delgado'],
+  ['honorio-delgado', 'uni'],
+  ['uni', 'parque-trabajo'],
+  ['parque-trabajo', 'caqueta'],
+  ['caqueta', 'ramon-castilla'],
+  ['ramon-castilla', 'tacna'],
+  ['tacna', 'jiron-union'],
+  ['jiron-union', 'colmena'],
+  ['colmena', 'central'],
+  ['caqueta', 'dos-de-mayo'],
+  ['ramon-castilla', 'dos-de-mayo'],
+  ['dos-de-mayo', 'quilca'],
+  ['quilca', 'espana'],
+  ['espana', 'central'],
+  ['central', 'estadio-nacional'],
+  ['estadio-nacional', 'mexico'],
+  ['mexico', 'canada'],
+  ['canada', 'javier-prado'],
+  ['javier-prado', 'canaval-moreyra'],
+  ['canaval-moreyra', 'aramburu'],
+  ['aramburu', 'domingo-orue'],
+  ['domingo-orue', 'angamos'],
+  ['angamos', 'ricardo-palma'],
+  ['ricardo-palma', 'benavides'],
+  ['benavides', '28-julio'],
+  ['28-julio', 'plaza-flores'],
+  ['plaza-flores', 'balta'],
+  ['balta', 'bulevar'],
+  ['bulevar', 'estadio-union'],
+  ['estadio-union', 'escuela-militar'],
+  ['escuela-militar', 'teran'],
+  ['teran', 'rosario-villa'],
+  ['rosario-villa', 'matellini'],
+];

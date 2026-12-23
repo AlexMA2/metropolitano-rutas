@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { IconComponent, IconName } from './icon.component';
 
 @Component({
   selector: 'app-empty-state',
+  imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-10 text-center" role="status">
-      <p class="text-3xl" aria-hidden="true">{{ icon() }}</p>
-      <p class="mt-2 font-semibold text-slate-800">{{ title() }}</p>
+    <div class="rounded-2xl border border-slate-200 bg-white px-6 py-8 text-center" role="status">
+      <app-icon [name]="icon()" [size]="32" class="text-slate-500" />
+      <p class="mt-2 text-lg font-semibold text-slate-900">{{ title() }}</p>
       @if (message()) {
-        <p class="mt-1 text-sm text-slate-600">{{ message() }}</p>
+        <p class="mx-auto mt-1 max-w-prose text-slate-600">{{ message() }}</p>
       }
       <ng-content />
     </div>
@@ -17,5 +19,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class EmptyStateComponent {
   readonly title = input.required<string>();
   readonly message = input<string>('');
-  readonly icon = input<string>('🚌');
+  readonly icon = input<IconName>('bus');
 }

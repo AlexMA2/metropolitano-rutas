@@ -1,28 +1,20 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { Journey } from '../../../core/models/transit.model';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { copyText } from '../../../shared/helpers/clipboard.helper';
 import { PlannerFacade } from '../planner.facade';
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
-/**
- * Copies a journey as raw text. Invisible until the nearest `.group` ancestor (card or detail panel)
- * is hovered or contains focus, so it never competes with the content. On touch screens, which have
- * no hover, it stays faintly visible.
- */
+/** Copies a journey as raw text, to send it to someone or keep it offline. */
 @Component({
   selector: 'app-journey-copy-button',
+  imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" (click)="copy($event)"
-            class="rounded-lg border border-slate-200 bg-white/95 px-2 py-1 text-xs font-medium text-slate-700 shadow-sm transition-opacity hover:bg-slate-50 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-blue-400"
-            [class]="state() === 'idle' ? 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-60' : 'opacity-100'"
-            [attr.aria-label]="'Copiar ruta como texto'">
-      @switch (state()) {
-        @case ('copied') { <span aria-hidden="true">✓ Copiado</span> }
-        @case ('failed') { <span aria-hidden="true">No se pudo copiar</span> }
-        @default { <span aria-hidden="true">📋 Copiar</span> }
-      }
+    <button type="button" (click)="copy()" class="btn btn-secondary w-full">
+      <app-icon [name]="state() === 'copied' ? 'check' : 'copy'" [size]="18" />
+      {{ state() === 'copied' ? 'Copiada' : state() === 'failed' ? 'No se pudo copiar' : 'Copiar ruta' }}
     </button>
     <span class="sr-only" role="status">{{ announcement() }}</span>
   `,
@@ -39,8 +31,7 @@ export class JourneyCopyButtonComponent {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.resetTimer));
   }
 
-  protected async copy(event: Event): Promise<void> {
-    event.stopPropagation(); // the detail panel / card must not react to this click
+  protected async copy(): Promise<void> {
     const ok = await copyText(this.facade.exportText(this.journey()));
     this.state.set(ok ? 'copied' : 'failed');
     this.announcement.set(ok ? 'Ruta copiada al portapapeles' : 'No se pudo copiar la ruta');

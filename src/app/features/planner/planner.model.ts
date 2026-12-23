@@ -1,3 +1,6 @@
+/** Which end of the trip a stop is being chosen for. */
+export type StopTarget = 'origin' | 'destination';
+
 export type DepartureMode = 'now' | 'custom';
 
 export interface DepartureSnapshot {

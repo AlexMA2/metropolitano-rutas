@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { NetworkStop } from '../../../core/models/transit.model';
+import { IconComponent } from '../../../shared/components/icon.component';
 
 /** Searchable stop selector following the ARIA combobox pattern. */
 @Component({
   selector: 'app-stop-picker',
+  imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label [for]="inputId()" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">{{ label() }}</label>
+    <label [for]="inputId()" class="mb-1 block text-sm font-semibold text-slate-800">{{ label() }}</label>
     <div class="relative">
-      <span class="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-[3px]"
-            [style.border-color]="dotColor()" aria-hidden="true"></span>
+      <span class="pointer-events-none absolute left-3 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-xs font-bold text-white"
+            [style.background-color]="dotColor()" aria-hidden="true">{{ letter() }}</span>
       <input
         #field
         [id]="inputId()"
@@ -24,33 +26,30 @@ import { NetworkStop } from '../../../core/models/transit.model';
         [value]="query()"
         (input)="onInput(field.value)"
         (focus)="onFocus(field)"
+        (click)="open.set(true)"
         (blur)="onBlur()"
         (keydown)="onKeydown($event)"
-        class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-9 pr-9 text-base text-slate-900 shadow-sm outline-none transition focus:border-blue-700 focus:ring-2 focus:ring-blue-200"
+        class="h-13 w-full rounded-xl border border-slate-400 bg-white pl-12 pr-12 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-500"
       />
       @if (query()) {
         <button type="button" (mousedown)="$event.preventDefault()" (click)="clear(field)"
-                class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                [attr.aria-label]="'Borrar ' + label()">✕</button>
+                class="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-slate-600 hover:bg-slate-100"
+                [attr.aria-label]="'Borrar ' + label()"><app-icon name="close" [size]="18" /></button>
       }
       @if (open()) {
-        <ul [id]="listId()" role="listbox" [attr.aria-label]="label()"
-            class="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+        <ul [id]="listId()" role="listbox" [attr.aria-label]="label()" (mousedown)="$event.preventDefault()"
+            class="absolute z-20 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-300 bg-white py-1 shadow-xl">
           @for (stop of options(); track stop.id; let i = $index) {
             <li [id]="optionId(i)" role="option" [attr.aria-selected]="i === activeIndex()"
-                (mousedown)="$event.preventDefault()" (click)="choose(stop, field)" (mouseenter)="activeIndex.set(i)"
-                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm"
-                [class.bg-blue-50]="i === activeIndex()">
-              <span class="text-slate-900">{{ stop.kind === 'station' ? stop.name : stop.label }}</span>
-              <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium"
-                    [class.bg-blue-100]="stop.kind === 'station'" [class.text-blue-800]="stop.kind === 'station'"
-                    [class.bg-amber-100]="stop.kind !== 'station'" [class.text-amber-800]="stop.kind !== 'station'">
-                {{ stop.kind === 'station' ? (stop.district ?? 'Estación') : 'Alimentador' }}
-              </span>
+                (click)="choose(stop, field)" (mouseenter)="activeIndex.set(i)"
+                class="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-2"
+                [class.bg-brand-50]="i === activeIndex()">
+              <span class="font-medium">{{ stop.name }}</span>
+              <span class="text-right text-sm text-slate-600">{{ stop.kind === 'station' ? stop.district : feederName(stop) }}</span>
             </li>
           } @empty {
-            <li class="px-3 py-3 text-sm text-slate-500" role="option" aria-disabled="true" aria-selected="false">
-              Sin resultados para “{{ query() }}”
+            <li class="px-4 py-3 text-slate-700" role="option" aria-disabled="true" aria-selected="false">
+              No encontramos “{{ query() }}”. Revisa el nombre o búscalo en la lista.
             </li>
           }
         </ul>
@@ -64,6 +63,8 @@ export class StopPickerComponent {
   readonly selected = input<NetworkStop | undefined>();
   readonly placeholder = input('Estación o paradero');
   readonly dotColor = input('#0b3d91');
+  /** Same letter as the pin on the map. */
+  readonly letter = input('');
   readonly search = input.required<(query: string) => NetworkStop[]>();
   readonly selectedChange = output<string | null>();
 
@@ -83,6 +84,11 @@ export class StopPickerComponent {
     const selected = this.selected();
     untracked(() => this.query.set(selected?.label ?? ''));
   });
+
+  /** "Izaguirre · Alim. Los Olivos" → "Alim. Los Olivos". */
+  protected feederName(stop: NetworkStop): string {
+    return stop.label.slice(stop.name.length).replace(/^ · /, '');
+  }
 
   protected optionId(index: number): string {
     return `${this.inputId()}-opt-${index}`;
@@ -130,6 +136,10 @@ export class StopPickerComponent {
         break;
     }
   }
+
+  private readonly revealActive = effect(() => {
+    if (this.open()) document.getElementById(this.optionId(this.activeIndex()))?.scrollIntoView?.({ block: 'nearest' });
+  });
 
   protected choose(stop: NetworkStop, field: HTMLInputElement): void {
     this.query.set(stop.label);

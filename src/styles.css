@@ -1,13 +1,109 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-50: #eef3fc;
+  --color-brand-100: #dbe6f9;
+  --color-brand-200: #b5c9ef;
+  --color-brand-600: #1d56b8;
+  --color-brand-700: #0b3d91;
+  --color-brand-800: #092f70;
+  --color-brand-900: #07234f;
+  --color-feeder: #f5a800;
+  /* App chrome sizes, shared by the sticky map and the floating button. */
+  --spacing-header: 3.5rem;
+  --spacing-tabbar: calc(3.75rem + env(safe-area-inset-bottom));
+}
+
 @layer base {
   html {
     font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    scroll-padding-top: 4.5rem;
   }
   body {
-    @apply min-h-screen bg-slate-50 text-slate-900 antialiased;
+    @apply min-h-dvh bg-slate-50 text-slate-900 antialiased;
+  }
+  /* Nothing scrolls behind the station list or the full-screen map. */
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  @media (width < 64rem) {
+    body:has(.map-pane) {
+      overflow: hidden;
+    }
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  summary {
+    list-style: none;
   }
   summary::-webkit-details-marker {
     display: none;
   }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Every control is at least 44px tall so it is easy to hit with a thumb. */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors;
+  }
+  .btn-primary {
+    @apply bg-brand-700 text-white hover:bg-brand-800;
+  }
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-brand-800 hover:border-brand-600 hover:bg-brand-50;
+  }
+  .field {
+    @apply min-h-11 rounded-xl border border-slate-400 bg-white px-3 text-base text-slate-900;
+  }
+}
+
+/* ---------- Map (Leaflet builds its own DOM, so these can't be component styles) ---------- */
+.network-map .leaflet-tile-pane {
+  filter: saturate(0.4) brightness(1.03);
+}
+.network-map.leaflet-container {
+  font: inherit;
+  background: #e8edf3;
+}
+.network-map .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 22px;
+}
+.network-map .station-label {
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.88);
+  box-shadow: none;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.network-map .station-label::before {
+  display: none;
+}
+.network-map .station-label--key {
+  padding: 4px 9px;
+  background: #0f172a;
+  color: #fff;
+}
+.network-map.labels-off .station-label--minor {
+  display: none;
 }

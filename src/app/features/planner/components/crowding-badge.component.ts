@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BUS_LEVEL_LABELS, QUEUE_LEVEL_LABELS } from '../../../core/data/crowding.constant';
 import { BusCrowdLevel, StationQueueLevel } from '../../../core/models/crowding.model';
+import { IconComponent } from '../../../shared/components/icon.component';
 
 type Tone = 'calm' | 'ok' | 'busy' | 'bad';
 
@@ -10,15 +11,16 @@ const QUEUE_TONE: Readonly<Record<StationQueueLevel, Tone>> = { 'almost-empty': 
 /** Small pill showing an estimated bus or queue crowding level. */
 @Component({
   selector: 'app-crowding-badge',
+  imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+    <span class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium"
           [class.bg-emerald-50]="tone() === 'calm'" [class.text-emerald-800]="tone() === 'calm'"
           [class.bg-sky-50]="tone() === 'ok'" [class.text-sky-800]="tone() === 'ok'"
           [class.bg-amber-50]="tone() === 'busy'" [class.text-amber-900]="tone() === 'busy'"
           [class.bg-red-50]="tone() === 'bad'" [class.text-red-800]="tone() === 'bad'"
           [attr.title]="title()">
-      <span aria-hidden="true">{{ kind() === 'bus' ? '🚌' : '🧍' }}</span>
+      <app-icon [name]="kind() === 'bus' ? 'bus' : 'person'" [size]="16" />
       <span class="sr-only">{{ kind() === 'bus' ? 'Bus (estimado):' : 'Cola en la estación (estimado):' }}</span>
       {{ label() }}@if (extraMin() > 0) { <span>+{{ extraMin() }} min</span> }
     </span>

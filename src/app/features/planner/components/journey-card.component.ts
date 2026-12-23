@@ -1,78 +1,63 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { JourneyHighlights, journeyTags } from '../../../core/helpers/journey-planner.helper';
-import { CrowdingBadgeComponent } from './crowding-badge.component';
-import { JourneyCopyButtonComponent } from './journey-copy-button.component';
 import { JourneyCrowding } from '../../../core/models/crowding.model';
 import { Journey } from '../../../core/models/transit.model';
-import { ClockPipe, DurationPipe, SolesPipe, StopNamePipe } from '../../../shared/pipes/time.pipes';
+import { IconComponent } from '../../../shared/components/icon.component';
+import { LineChipComponent } from '../../../shared/components/line-chip.component';
+import { ClockPipe, DurationPipe, SolesPipe } from '../../../shared/pipes/time.pipes';
+import { CrowdingBadgeComponent } from './crowding-badge.component';
 
-/** Compact summary of one journey option. */
+/** One journey option. The active one unfolds the projected content (its steps) right below the summary. */
 @Component({
   selector: 'app-journey-card',
-  imports: [ClockPipe, DurationPipe, SolesPipe, StopNamePipe, JourneyCopyButtonComponent, CrowdingBadgeComponent],
+  imports: [ClockPipe, DurationPipe, SolesPipe, CrowdingBadgeComponent, IconComponent, LineChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="group relative">
-    <button type="button" (click)="selected.emit(journey().signature)" [attr.aria-pressed]="active()"
-            class="w-full rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-            [class.border-blue-700]="active()" [class.ring-1]="active()" [class.ring-blue-700]="active()"
-            [class.border-slate-200]="!active()">
-      @if (tags().length) {
-        <div class="mb-2 flex flex-wrap gap-1.5">
-          @for (tag of tags(); track tag) {
-            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">{{ tag }}</span>
+    <article class="overflow-hidden rounded-2xl bg-white ring-inset"
+             [class]="active() ? 'ring-2 ring-brand-700' : 'ring-1 ring-slate-300 hover:ring-brand-600'">
+      <button type="button" (click)="selected.emit(journey().signature)" [attr.aria-expanded]="active()"
+              class="block w-full rounded-2xl p-4 text-left -outline-offset-4">
+        @if (tags().length) {
+          <span class="mb-1 block text-sm font-semibold text-emerald-800">{{ tags().join(' · ') }}</span>
+        }
+        <span class="flex items-baseline justify-between gap-3">
+          <span class="text-2xl font-bold">{{ journey().durationMin | duration }}</span>
+          <span class="font-semibold"><span class="sr-only">Tarifa: </span>{{ fare() | soles }}</span>
+        </span>
+        <span class="mt-0.5 block text-slate-700">
+          Sales {{ journey().departAt | clock }}, llegas {{ journey().arriveAt | clock }}
+        </span>
+
+        <span class="mt-3 flex flex-wrap items-center gap-2">
+          @for (leg of journey().legs; track $index; let last = $last) {
+            <app-line-chip [code]="leg.code" [color]="leg.color" />
+            @if (!last) { <app-icon name="transfer" [size]="18" class="text-slate-500" /> }
           }
-        </div>
-      }
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <p class="text-lg font-bold text-slate-900">
-            {{ journey().departAt | clock }} <span class="text-slate-400" aria-hidden="true">→</span>
-            <span class="sr-only">hasta</span> {{ journey().arriveAt | clock }}
-          </p>
-          <p class="text-sm text-slate-600">
-            {{ journey().durationMin | duration }} ·
-            {{ journey().transfers === 0 ? 'Directo' : journey().transfers + (journey().transfers === 1 ? ' transbordo' : ' transbordos') }} ·
-            {{ journey().stopsRidden }} paradas
-          </p>
-        </div>
-        <p class="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-sm font-semibold text-slate-800" aria-label="Tarifa">{{ fare() | soles }}</p>
-      </div>
+          <span class="text-sm text-slate-700">{{ transferText() }}</span>
+        </span>
 
-      <ol class="mt-3 flex flex-wrap items-center gap-1.5" aria-label="Buses">
-        @for (leg of journey().legs; track $index; let last = $last) {
-          <li class="flex items-center gap-1.5">
-            <span class="rounded-md px-2 py-1 text-xs font-bold" [style.background-color]="leg.color"
-                  [class.text-white]="leg.kind !== 'alimentador'" [class.text-slate-900]="leg.kind === 'alimentador'"
-                  [attr.aria-label]="leg.name + ' desde ' + (leg.fromStopId | stopName)">{{ leg.code }}</span>
-            @if (!last) {
-              <span class="text-slate-400" aria-hidden="true">›</span>
-            }
-          </li>
+        @if (crowding(); as c) {
+          @if (c.worstBus || c.worstQueue) {
+            <span class="mt-3 flex flex-wrap gap-2">
+              @if (c.worstQueue) { <app-crowding-badge kind="queue" [level]="c.worstQueue" [extraMin]="roundedExtra()" /> }
+              @if (c.worstBus) { <app-crowding-badge kind="bus" [level]="c.worstBus" /> }
+            </span>
+          }
         }
-      </ol>
 
-      @if (crowding(); as c) {
-        @if (c.worstBus || c.worstQueue) {
-          <div class="mt-2 flex flex-wrap gap-1.5" aria-label="Aforo estimado">
-            @if (c.worstQueue) {
-              <app-crowding-badge kind="queue" [level]="c.worstQueue" [extraMin]="roundedExtra()" />
-            }
-            @if (c.worstBus) {
-              <app-crowding-badge kind="bus" [level]="c.worstBus" />
-            }
-          </div>
+        @if (journey().legs[0].waitsForServiceStart) {
+          <span class="mt-3 flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+            <app-icon name="clock" [size]="18" /> Aún no hay servicio. El primer bus pasa a las {{ journey().legs[0].boardAt | clock }}.
+          </span>
         }
+        @if (!active()) {
+          <span class="mt-3 flex items-center gap-1 text-sm font-semibold text-brand-700">Ver los pasos <app-icon name="chevron" [size]="18" /></span>
+        }
+      </button>
+      @if (active()) {
+        <div class="border-t border-slate-200 p-4"><ng-content /></div>
       }
-
-      @if (journey().legs[0].waitsForServiceStart) {
-        <p class="mt-2 text-xs font-medium text-amber-800">
-          ⏰ El servicio aún no opera: primer bus a las {{ journey().legs[0].boardAt | clock }}.
-        </p>
-      }
-    </button>
-    <app-journey-copy-button [journey]="journey()" class="absolute bottom-2 right-2" />
-    </div>
+    </article>
   `,
 })
 export class JourneyCardComponent {
@@ -84,8 +69,9 @@ export class JourneyCardComponent {
   readonly selected = output<string>();
 
   protected readonly roundedExtra = computed(() => Math.round(this.crowding()?.extraWaitMin ?? 0));
-
-  protected readonly tags = computed(() => {
-    return journeyTags(this.journey().signature, this.highlights());
+  protected readonly tags = computed(() => journeyTags(this.journey().signature, this.highlights()));
+  protected readonly transferText = computed(() => {
+    const n = this.journey().transfers;
+    return n === 0 ? 'Directo, un solo bus' : n === 1 ? 'Cambias de bus 1 vez' : `Cambias de bus ${n} veces`;
   });
 }

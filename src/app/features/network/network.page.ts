@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
+import { IconComponent } from '../../shared/components/icon.component';
 import { ServiceRowComponent } from './components/service-row.component';
 import { DirectoryTab, NetworkDirectoryFacade } from './network-directory.facade';
 
 @Component({
   selector: 'app-network-page',
-  imports: [ServiceRowComponent, EmptyStateComponent, RouterLink],
+  imports: [ServiceRowComponent, EmptyStateComponent, IconComponent, RouterLink],
   providers: [NetworkDirectoryFacade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './network.page.html',
@@ -15,7 +16,7 @@ export class NetworkPage {
   protected readonly facade = inject(NetworkDirectoryFacade);
 
   protected readonly tabs: readonly { readonly id: DirectoryTab; readonly label: string }[] = [
-    { id: 'troncales', label: 'Servicios troncales' },
+    { id: 'troncales', label: 'Buses' },
     { id: 'alimentadores', label: 'Alimentadores' },
     { id: 'estaciones', label: 'Estaciones' },
   ];

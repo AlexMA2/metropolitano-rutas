@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, computed, effect, inject, isDevMode, signal, un
 import { ActivatedRoute, Router } from '@angular/router';
 import { FareProfile, MAX_WAIT_FOR_SERVICE_MIN, TRANSFER_MIN } from '../../core/data/fares.constant';
 import { createDayContext, holidayName, toIsoDate } from '../../core/helpers/calendar.helper';
+import { LatLng } from '../../core/helpers/geo.helper';
 import { journeyFare, journeyHighlights, journeyTags, planAlternatives, sortJourneys } from '../../core/helpers/journey-planner.helper';
 import { DAY_NAMES } from '../../core/helpers/schedule.helper';
 import { JourneyCrowding } from '../../core/models/crowding.model';
@@ -14,6 +15,7 @@ import {
   LocateStatus,
   MAX_EXTRA_LEVEL,
   RecentSearch,
+  StopTarget,
   searchOptionsForLevel,
 } from './planner.model';
 
@@ -41,6 +43,8 @@ export class PlannerFacade {
   readonly extraLevel = signal(0);
   readonly selectedSignature = signal<string | null>(null);
   readonly locateStatus = signal<LocateStatus>({ state: 'idle' });
+  /** Last position the user shared (only kept in memory, to show it on the map). */
+  readonly userLocation = signal<LatLng | null>(null);
   readonly recent = signal<readonly RecentSearch[]>(this.readRecent());
   private readonly now = signal(new Date());
 
@@ -157,6 +161,11 @@ export class PlannerFacade {
   }
 
   // ---------- Commands ----------
+  setStop(target: StopTarget, id: string | null): void {
+    if (target === 'origin') this.setOrigin(id);
+    else this.setDestination(id);
+  }
+
   setOrigin(id: string | null): void {
     this.originId.set(id);
     this.resetResults();
@@ -198,7 +207,7 @@ export class PlannerFacade {
     this.selectedSignature.set(signature);
   }
 
-  locate(target: 'origin' | 'destination'): void {
+  locate(target: StopTarget): void {
     if (!('geolocation' in navigator)) {
       this.locateStatus.set({ state: 'error', message: 'Tu navegador no permite obtener tu ubicación.' });
       return;
@@ -208,8 +217,8 @@ export class PlannerFacade {
       (position) => {
         const found = this.transit.nearestStation(position.coords.latitude, position.coords.longitude);
         if (!found) return;
-        if (target === 'origin') this.setOrigin(found.station.id);
-        else this.setDestination(found.station.id);
+        this.userLocation.set({ lat: position.coords.latitude, lng: position.coords.longitude });
+        this.setStop(target, found.station.id);
         this.locateStatus.set({ state: 'done', message: `Estación más cercana: ${found.station.name} (~${found.km.toFixed(1)} km).` });
       },
       () => this.locateStatus.set({ state: 'error', message: 'No pudimos obtener tu ubicación. Revisa los permisos.' }),

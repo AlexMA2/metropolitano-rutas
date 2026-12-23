@@ -40,4 +40,11 @@ describe('NetworkDirectoryFacade', () => {
     expect(station?.services).toEqual(expect.arrayContaining(['C', 'EX1', 'EX12']));
     expect(station?.connections).toEqual(['Corredor Rojo']);
   });
+
+  it('groups every station once, in line order, and drops empty groups when filtering', () => {
+    const ids = facade.stationGroups().flatMap((g) => g.rows.map((r) => r.id));
+    expect([...ids].sort()).toEqual(STATIONS.map((s) => s.id).sort());
+    facade.query.set('Barranco');
+    expect(facade.stationGroups().map((g) => g.id)).toEqual(['miraflores-barranco']);
+  });
 });

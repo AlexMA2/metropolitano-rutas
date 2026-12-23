@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { STATION_GROUPS } from '../../core/data/station-groups.constant';
 import { createDayContext } from '../../core/helpers/calendar.helper';
 import { normalizeText } from '../../core/helpers/geo.helper';
 import { describeWindow, isRunningAt } from '../../core/helpers/schedule.helper';
@@ -43,14 +44,6 @@ export interface StationRow {
   readonly bikeParking: boolean;
 }
 
-const KIND_LABEL: Record<string, string> = {
-  regular: 'Regular',
-  expreso: 'Expreso',
-  superexpreso: 'Súper expreso',
-  nocturno: 'Nocturno',
-  alimentador: 'Alimentador',
-};
-
 /** State for the network directory ("diccionario" of every route, stop and schedule). */
 @Injectable()
 export class NetworkDirectoryFacade {
@@ -73,8 +66,6 @@ export class NetworkDirectoryFacade {
     const minute = now.getHours() * 60 + now.getMinutes();
     return (windows: readonly ServiceWindow[]): boolean => isRunningAt(windows, minute, ctx);
   });
-
-  readonly kindLabel = (kind: string): string => KIND_LABEL[kind] ?? kind;
 
   readonly serviceRows = computed<readonly ServiceRow[]>(() => {
     const running = this.running();
@@ -132,6 +123,12 @@ export class NetworkDirectoryFacade {
         bikeParking: !!s.bikeParking,
       }))
       .filter((row) => !q || normalizeText(`${row.name} ${row.district} ${row.services.join(' ')} ${row.feeders.join(' ')}`).includes(q));
+  });
+
+  /** Matching stations by area, in line order. */
+  readonly stationGroups = computed(() => {
+    const rows = new Map(this.stationRows().map((row) => [row.id, row]));
+    return STATION_GROUPS.map((group) => ({ ...group, rows: group.stationIds.flatMap((id) => rows.get(id) ?? []) })).filter((g) => g.rows.length);
   });
 
   readonly counts = computed(() => ({
